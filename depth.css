@@ -1,1 +1,207 @@
-/* depth.css: static depth and lighting layer. Owned by the depth pass. */
+/* depth.css: static depth and lighting layer. Owned by the depth pass.
+
+   Four planes, back to front, all lit from the upper left:
+     1. photo + film grain            (background)
+     2. page surface with soft light  (main)
+     3. pockets cut INTO the surface  (cards, marquee slot)
+     4. plates resting ON the surface (header, About links, portrait)
+
+   Appearance only: no animation, transform or transition rules here. */
+
+:root {
+  --edge-lit: rgba(240, 230, 210, 0.14);   /* bone light on an edge facing the light */
+  --edge-soft: rgba(255, 255, 255, 0.07);
+  --edge-dark: rgba(0, 0, 0, 0.55);
+}
+
+/* ============ 1. Film grain ============
+   Sits above the photo and below all content, so it never touches a logo.
+   Gives the dark gradients some tooth and hides banding. */
+@media (hover: hover) and (pointer: fine) {
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 180px 180px;
+  }
+}
+
+/* ============ 2. Page surface ============
+   Warm light entering from the upper left, falling off to a deeper floor. */
+main {
+  padding-bottom: 2rem; /* takes over the footer's top margin so the shading meets the footer */
+  background:
+    radial-gradient(ellipse 900px 700px at 8% 0, rgba(240, 230, 210, 0.055), transparent 70%),
+    linear-gradient(180deg, transparent 45%, rgba(12, 12, 16, 0.42) 100%);
+}
+
+/* ============ Header: a glass plate above the page ============ */
+.site-header {
+  background: linear-gradient(180deg, rgba(26, 26, 32, 0.72), rgba(13, 13, 17, 0.74));
+  border-bottom-color: rgba(0, 0, 0, 0.6);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -1px 0 var(--edge-soft),
+    0 14px 30px -12px rgba(0, 0, 0, 0.55);
+}
+
+.brand-mark {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -6px 10px -6px rgba(0, 0, 0, 0.45),
+    0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+/* ============ Section heads: title lifts, etched line grounds it ============ */
+.section-head h2 {
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45), 0 6px 22px rgba(0, 0, 0, 0.45);
+}
+
+.section-num { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+
+/* A dark cut with a lit lower lip */
+.section-head::after {
+  content: '';
+  flex: 1 1 1.5rem;
+  align-self: center;
+  height: 2px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.55), transparent) 0 0 / 100% 1px no-repeat,
+    linear-gradient(90deg, rgba(240, 230, 210, 0.2), transparent) 0 1px / 100% 1px no-repeat;
+}
+
+/* ============ 3. Cards: pockets cut into the surface ============ */
+.card {
+  background:
+    radial-gradient(130% 75% at 0 0, rgba(240, 230, 210, 0.05), transparent 65%),
+    linear-gradient(rgba(255,255,255,0.026) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, rgba(255,255,255,0.026) 1px, transparent 1px) 0 0 / 56px 56px,
+    var(--bg-soft);
+  /* Outer shadows are listed first here and in :hover so each pair matches
+     and the press-in blends smoothly instead of snapping. */
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.035),
+    0 2px 0 rgba(240, 230, 210, 0.10),
+    inset 0 2px 1px rgba(0, 0, 0, 0.7),
+    inset 0 10px 18px rgba(0, 0, 0, 0.5),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.card:hover {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03),
+    0 2px 0 rgba(240, 230, 210, 0.14),
+    inset 0 2px 1px rgba(0, 0, 0, 0.95),
+    inset 0 14px 24px rgba(0, 0, 0, 0.6),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 6px 8px rgba(0, 0, 0, 0.7),
+    inset 0 30px 56px rgba(0, 0, 0, 0.28),
+    inset -2px 0 14px rgba(0, 0, 0, 0.4),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    inset -8px -10px 28px rgba(0, 0, 0, 0.26);
+}
+
+/* Logo tile sits in its own milled seat. Everything is drawn OUTSIDE the
+   tile: the face and the artwork stay untouched. */
+.card-logo {
+  box-shadow:
+    0 0 0 5px rgba(0, 0, 0, 0.42),
+    0 0 0 6px rgba(255, 255, 255, 0.035),
+    0 7px 0 rgba(255, 255, 255, 0.055);
+}
+
+/* Foot rule becomes the same etched cut as the section heads */
+.card-foot {
+  border-top-color: rgba(0, 0, 0, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+}
+
+.card-arrow,
+.link-arrow { color: var(--fg-dim); }
+
+/* ============ 4. About: links on a raised plate ============ */
+.about-links {
+  margin: 0 -1.25rem; /* plate grows outward; the text keeps its original line and wraps */
+  border: 1px solid var(--border);
+  border-top-color: var(--edge-lit);
+  border-radius: var(--radius);
+  background: linear-gradient(155deg, rgba(30, 30, 36, 0.82), rgba(14, 14, 18, 0.86) 70%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.5),
+    0 28px 50px -22px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+}
+
+.about-link {
+  padding: 1.1rem 1.25rem;
+  border-bottom-color: rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.about-link:hover { padding-left: 1.6rem; }
+.about-link:focus-visible { outline-offset: -4px; } /* the plate clips anything drawn outside it */
+
+.about-links li:first-child .about-link { box-shadow: none; }
+.about-links li:last-child .about-link { border-bottom: 0; }
+
+/* Portrait: set in a bezel, lit on its upper-left rim */
+.about-portrait {
+  border-color: rgba(0, 0, 0, 0.6);
+  box-shadow:
+    0 0 0 6px rgba(20, 20, 25, 0.92),
+    -0.5px -1px 0 7px rgba(240, 230, 210, 0.3),
+    0 0 0 7px rgba(255, 255, 255, 0.09),
+    0 26px 44px -10px rgba(0, 0, 0, 0.75);
+}
+
+/* ============ Contact: a quiet pool of light ============ */
+.contact {
+  background: radial-gradient(ellipse 46% 42% at 50% 52%, rgba(240, 230, 210, 0.05), transparent 72%);
+}
+
+.contact-email {
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+/* ============ Footer: the plinth, with the marquee in a slot ============ */
+.site-footer {
+  margin-top: 0;
+  border-top-color: rgba(0, 0, 0, 0.6);
+  background: linear-gradient(180deg, rgba(12, 12, 16, 0.5), rgba(12, 12, 16, 0.9));
+  box-shadow: inset 0 1px 0 var(--edge-soft);
+}
+
+.marquee {
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+  box-shadow:
+    inset 0 10px 16px -10px rgba(0, 0, 0, 0.8),
+    inset 0 -1px 0 var(--edge-dark);
+}
+
+.footer-meta { color: var(--fg-dim); }
+
+/* ============ Small labels: 11.2px up to 12px ============ */
+.card-sector,
+.card-foot,
+.link-kind,
+.footer-meta { font-size: 0.75rem; }
+
+/* ============ Phones ============ */
+@media (max-width: 760px) {
+  .about-links { margin: 0; }
+  .about-link { padding: 1rem; }
+  .about-link:hover { padding-left: 1.25rem; }
+  .about-portrait { margin: 7px; } /* room for the bezel */
+}
+
+@media (max-width: 640px) {
+  .footer-meta { padding-left: 0; padding-right: 0; } /* keeps the line on one row at 375 */
+}
+
+/* No room beside "About George" here, and the line must not wrap to its own row */
+@media (max-width: 360px) {
+  .section-head::after { display: none; }
+}

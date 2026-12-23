@@ -607,6 +607,8 @@ body.is-scrolled .scroll-rail {
 .card:hover .card-logo {
   filter: brightness(0.88) contrast(0.97);
 }
+/* Labrinth's brand spec allows no colour change on its logo, so its tile does not dim */
+.card:hover .card-logo--labrinth { filter: none; }
 
 .card-logo img {
   max-width: 100%;

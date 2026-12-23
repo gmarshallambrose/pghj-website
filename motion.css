@@ -1,1 +1,70 @@
-/* motion.css: movement layer. Owned by the motion pass. */
+/* motion.css: movement layer. Owned by the motion pass.
+   Everything here depends on classes that motion.js adds at runtime, so without
+   that script the page is simply still and fully visible. Reduced motion: none
+   of it applies.
+
+   Dials: --mo-rise (reveal distance), --mo-time (reveal duration).
+   Tilt, parallax and stagger amounts are constants at the top of motion.js. */
+
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-ready {
+    --mo-rise: 16px;
+    --mo-time: 620ms;
+    --mo-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* ============ Arrival + one-time scroll reveals ============
+     Keyframes use the individual `translate` / `scale` properties, so the
+     `transform` rules in styles.css (hover press-in, photo scroll) still apply.
+     The end state is left out: each element settles at its own resting style. */
+  html.motion-ready .mo-wait { opacity: 0; }
+
+  html.motion-ready .mo-in {
+    animation: mo-rise var(--mo-time) var(--mo-ease) var(--mo-delay, 0ms) backwards;
+  }
+
+  /* Cards surface from slightly further back than the text does */
+  html.motion-ready .card.mo-in { animation-name: mo-surface; }
+
+  /* First load only: the Rim photo eases back into place behind the content */
+  html.motion-ready .photo-bg.mo-settle {
+    animation: mo-settle 1100ms var(--mo-ease) backwards;
+  }
+
+  @keyframes mo-rise {
+    from { opacity: 0; translate: 0 var(--mo-rise); }
+  }
+  @keyframes mo-surface {
+    from { opacity: 0; translate: 0 var(--mo-rise); scale: 0.982; }
+  }
+  @keyframes mo-settle {
+    from { opacity: 0; scale: 1.035; }
+  }
+
+  @media (max-width: 760px), (hover: none), (pointer: coarse) {
+    html.motion-ready { --mo-rise: 10px; --mo-time: 440ms; }
+  }
+
+  /* ============ Pointer depth (mouse only) ============
+     --tilt-x / --tilt-y run from -1 to 1 across the card. The hover transform
+     repeats the press-in from styles.css and adds a lean toward the pointer;
+     the existing 0.4s transform transition does the smoothing. */
+  @media (hover: hover) and (pointer: fine) {
+    html.motion-ready .card.mo-tilt:hover {
+      transform:
+        perspective(900px)
+        translateY(3px)
+        scale(0.994)
+        rotateX(calc(var(--tilt-y, 0) * var(--tilt-max, 0deg) * -1))
+        rotateY(calc(var(--tilt-x, 0) * var(--tilt-max, 0deg)));
+    }
+
+    /* The interior sits deeper than the frame, so it drifts against the pointer */
+    html.motion-ready .card.mo-tilt:hover .card-inner {
+      transform: translate(
+        calc(var(--tilt-x, 0) * -2px),
+        calc(2px + var(--tilt-y, 0) * -2px)
+      );
+    }
+  }
+}
